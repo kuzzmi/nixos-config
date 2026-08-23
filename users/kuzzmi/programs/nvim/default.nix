@@ -6,8 +6,37 @@ let
       version = rev;
       src = pkgs.fetchFromGitHub { inherit owner repo rev sha256; };
     };
+
+  # Vim plugins nixpkgs marks unfree (e.g. for restrictive licenses) but that
+  # are fine to use.
+  allowedUnfreePackages = [
+    "cmp-snippy"
+    "vim-easy-align"
+    "vim-surround"
+    "vim-repeat"
+    "auto-pairs"
+    "vim-closetag"
+    "Rename"
+    "vim-argumentative"
+    "typescript-vim"
+    "vim-javascript"
+    "vim-ledger"
+    "vim-abolish"
+    "vim-fugitive"
+  ];
+  allowUnfreePredicate =
+    pkg:
+    let
+      name = lib.getName pkg;
+      pname = pkg.pname or "";
+    in
+    builtins.any (
+      allowed: allowed == name || allowed == pname || "vimplugin-${allowed}" == name
+    ) allowedUnfreePackages;
 in
 {
+  nixpkgs.config.allowUnfreePredicate = allowUnfreePredicate;
+
   home.file = {
     ".config/nvim/snippets" = { source = ./config/snippets; };
     ".config/nvim/ftplugin" = { source = ./config/ftplugin; };

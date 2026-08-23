@@ -28,6 +28,8 @@ in
       edit-nvim =
         "nvim ${nixConfigRoot}/users/kuzzmi/programs/nvim/default.nix";
       agenix = "RULES=${nixConfigRoot}/users/kuzzmi/secrets/rules.nix agenix";
+      server-tunnel = "ssh -N -L 8006:localhost:8006 server";
+      proxmox-tunnel = "ssh -N -L 8006:localhost:8006 proxmox";
     };
     oh-my-zsh = {
       enable = true;

@@ -14,6 +14,11 @@ in {
         # hledger-ui
         # wine64Packages.stable
       ];
+
+      file.".local/bin/nas-watch.sh" = {
+        source = ./nas-watch.sh;
+        executable = true;
+      };
     };
   };
 
@@ -37,6 +42,42 @@ in {
         source ${config.system.build.setEnvironment}
         exec ${pkgs.lorri}/bin/lorri daemon
       '';
+    };
+
+    # Keeps a standing SSH tunnel to the NAS's SMB port through `jump`,
+    # regardless of whether we're on the home LAN. Idle cost is ~nothing,
+    # and it means the tunnel is already up the instant nas-watch needs it.
+    "nas-tunnel" = {
+      serviceConfig = {
+        ProgramArguments = [
+          "${pkgs.openssh}/bin/ssh"
+          "-N"
+          "-L"
+          "1445:192.168.88.85:445"
+          "jump"
+        ];
+        EnvironmentVariables = { HOME = "/Users/kuzzmi"; };
+        KeepAlive = true;
+        RunAtLoad = true;
+        StandardOutPath = "/var/tmp/nas-tunnel.log";
+        StandardErrorPath = "/var/tmp/nas-tunnel.log";
+      };
+    };
+
+    # Reconciles the NAS "Media" share mount every 30s: direct when on the
+    # LAN, through nas-tunnel otherwise. See nas-watch.sh for the logic.
+    "nas-watch" = {
+      serviceConfig = {
+        ProgramArguments = [
+          "/bin/sh"
+          "/Users/kuzzmi/.local/bin/nas-watch.sh"
+        ];
+        EnvironmentVariables = { HOME = "/Users/kuzzmi"; };
+        StartInterval = 30;
+        RunAtLoad = true;
+        StandardOutPath = "/var/tmp/nas-watch.log";
+        StandardErrorPath = "/var/tmp/nas-watch.log";
+      };
     };
   };
 
