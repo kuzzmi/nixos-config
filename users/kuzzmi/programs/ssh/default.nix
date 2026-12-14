@@ -22,6 +22,14 @@
         User = "root";
         ProxyJump = "jump";
       };
+
+      # GitHub Enterprise account: clone via git@gh-ts:org/repo.git
+      gh-ts = {
+        HostName = "github.com";
+        User = "git";
+        IdentityFile = "~/.ssh/id_ed25519_ts";
+        IdentitiesOnly = "yes";
+      };
     };
   };
 }
