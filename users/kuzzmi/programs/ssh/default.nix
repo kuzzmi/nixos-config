@@ -5,19 +5,21 @@
     enable = true;
 
     settings = {
+      # CT 104 `nordvpn` on jupiter, reached over NordVPN Meshnet.
       jump = {
         HostName = "100.97.100.116";
         User = "root";
         IdentityFile = "~/.ssh/id_rsa";
       };
 
-      server = {
+      # Proxmox nodes, named after planets by size (see ~/Projects/infra).
+      jupiter = {
         HostName = "192.168.88.254";
         User = "root";
         ProxyJump = "jump";
       };
 
-      proxmox = {
+      mercury = {
         HostName = "192.168.88.55";
         User = "root";
         ProxyJump = "jump";

@@ -41,3 +41,12 @@ Git history uses short, informal subjects such as `upd`, `fix`, and `upd zsh`. K
 Do not rewrite unrelated personal configuration. Preserve encrypted `.age` files and avoid exposing secrets, keys, hostnames, or private paths beyond what is already committed. Prefer validation commands before any rebuild or switch command.
 
 On macOS, if `darwin-rebuild` or another required command needs `sudo`, do not ask for or accept a password in chat. After the user agrees to a local dialog, run `sudo -A` with `SUDO_ASKPASS=$PWD/scripts/macos-sudo-askpass.sh` so macOS prompts for the password directly. Use `--show-trace --print-build-logs` for nix-darwin commands when tracing failures.
+
+## Home infrastructure (`~/Projects/infra`)
+
+The home network, the Proxmox nodes (`jupiter`, `mercury`) and their services are documented in `~/Projects/infra`. A few entries here are the client side of that setup and must change together with it:
+
+- `users/kuzzmi/programs/ssh/default.nix`: ssh aliases `jupiter`, `mercury`, `jump` (node names and IPs).
+- `darwin-configuration.nix`: `/etc/resolver/lan`, which sends `*.lan` lookups to the router (Tailscale + Cloudflare WARP would otherwise send them to Cloudflare).
+
+When a node is renamed or an IP changes, update both repos.
